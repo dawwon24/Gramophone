@@ -18,6 +18,8 @@
 package org.akanework.gramophone.logic.utils.exoplayer
 
 import android.content.Context
+import android.content.SharedPreferences
+import android.os.Build
 import android.os.Bundle
 import androidx.core.os.BundleCompat
 import androidx.media3.common.C
@@ -33,6 +35,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import org.akanework.gramophone.BuildConfig
 import org.akanework.gramophone.R
 import org.akanework.gramophone.logic.QueueBoard
+import org.akanework.gramophone.logic.getBooleanStrict
 import org.akanework.gramophone.logic.utils.CircularShuffleOrder
 import org.akanework.gramophone.logic.utils.Flags
 import org.akanework.gramophone.logic.utils.SemanticLyrics
@@ -50,6 +53,7 @@ import java.util.Objects
  */
 class EndedWorkaroundPlayer(
     val context: Context,
+    private val prefs: SharedPreferences,
     exoPlayer: ExoPlayer,
     private val getLyric: () -> SemanticLyrics?,
     val queueBoard: QueueBoard
@@ -104,7 +108,9 @@ class EndedWorkaroundPlayer(
     override fun getState(): State {
         var superState = super.state
         if (superState.currentMetadata.artworkUri != null &&
-            superState.currentMetadata.hdArtworkUri != null) {
+            superState.currentMetadata.hdArtworkUri != null &&
+            Build.VERSION.SDK_INT != 37 /* TODO: issue #1090, systemui crash for rare colorspace, workaround by using lower quality but should be skipped if color space is OK */
+        ) {
             superState = superState.buildUpon()
                 .setPlaylist(superState.timeline, superState.currentTracks,
                     superState.currentMetadata.buildUpon()
@@ -301,5 +307,18 @@ class EndedWorkaroundPlayer(
             true, null, false, null,
             null, null)
         return Futures.immediateVoidFuture()
+    }
+
+    override fun handleSeek(
+        mediaItemIndex: Int,
+        positionMs: Long,
+        seekCommand: Int
+    ): ListenableFuture<*> {
+        val alwaysSkipPrevious = prefs.getBooleanStrict("always_skip_previous", false)
+        if (seekCommand == Player.COMMAND_SEEK_TO_PREVIOUS && alwaysSkipPrevious) {
+            player.seekToPreviousMediaItem()
+            return Futures.immediateVoidFuture()
+        }
+        return super.handleSeek(mediaItemIndex, positionMs, seekCommand)
     }
 }

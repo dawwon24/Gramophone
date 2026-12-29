@@ -153,6 +153,8 @@
     <string name="folders">Folders</string>
     <!-- Color theme in appearance settings: light/dark/follow system -->
     <string name="settings_app_theme">App theme</string>
+    <!-- Switch that reverses the order of the selected sort mode -->
+    <string name="reverse_order">Reverse order</string>
     <!-- The sort mode if something has inherent proper order (playlist order for playlist, CD order
     for album, etc) -->
     <string name="natural_order">Natural order</string>
@@ -394,6 +396,10 @@
     <string name="settings_status_bar_lyrics_summary">Enable MeiZu method of displaying lyrics in status bar (only available on some devices)</string>
     <!-- Description shown about lyric widget in Android launcher / home screen's widget selector on Android 12+ -->
     <string name="lyric_widget_description">Widget that shows lyrics of currently playing media</string>
+    <!-- Settings toggle in behavior settings to always skip to previous track on previous button press. Title -->
+    <string name="settings_always_skip_previous">Always skip to previous track</string>
+    <!-- Settings toggle in behavior settings to always skip to previous track on previous button press. Subtext -->
+    <string name="settings_always_skip_previous_summary">Directly switch to previous track when pressing previous button instead of seeking to start</string>
     <!-- Context menu item to delete song/album/playlist -->
     <string name="delete">Delete</string>
     <!-- Dialog text to confirm user wants to delete a specific song or playlist with user defined name -->
